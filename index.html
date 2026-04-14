@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chomsky Hierarchy Visualization Tool</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <main id="main-content">
+    <div class="visualization-container">
+      <header class="viz-header-card">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle dark mode">
+          Theme
+        </button>
+        <h1>Chomsky Hierarchy Visualization Tool</h1>
+        <p>
+          The Chomsky Hierarchy classifies all formal languages into four nested levels based on their generative power.
+          Each level corresponds to a type of grammar and an abstract machine that recognises it.
+          Higher levels can describe more complex languages that lower levels cannot express.
+          <strong class="viz-header-cta">Click any ring in the diagram to explore that language class in detail.</strong>
+        </p>
+      </header>
+
+      <!-- Main Content Area with Circles and Navigation -->
+      <div class="viz-main">
+        <button class="arrow-btn arrow-btn-left" id="compareBtn" type="button" aria-controls="comparisonPanel" aria-expanded="false">
+          <span class="arrow-btn-label">COMPARE<br/>CLASSES</span>
+        </button>
+
+        <!-- Center - Concentric Circles -->
+        <div class="circles-container">
+          <svg class="hierarchy-circles" viewBox="0 0 875 875" aria-label="Chomsky hierarchy rings">
+            <circle class="hierarchy-circle ring-outer" cx="437.5" cy="437.5" r="385" data-type="re"/>
+            <circle class="hierarchy-circle ring-2" cx="437.5" cy="437.5" r="297.5" data-type="cs"/>
+            <circle class="hierarchy-circle ring-3" cx="437.5" cy="437.5" r="210" data-type="cf"/>
+            <circle class="hierarchy-circle ring-inner" cx="437.5" cy="437.5" r="122.5" data-type="reg"/>
+            <circle class="ring-hole" cx="437.5" cy="437.5" r="70" />
+          </svg>
+
+          <!-- Connector lines to specific rings (SVG so each targets correct radius) -->
+          <svg class="ring-connectors" viewBox="0 0 875 875" aria-hidden="true">
+            <!-- Center: (437.5, 437.5) -->
+            <!-- 1: Recursively Enumerable (outer ring, r=385), angle ~225° -->
+            <line class="ring-connector" x1="105.2" y1="105.2" x2="165.3" y2="165.3" />
+            <!-- 2: Context-Sensitive (r=297.5), angle ~315° -->
+            <line class="ring-connector" x1="769.8" y1="105.2" x2="647.2" y2="227.8" />
+            <!-- 3: Context-Free (r=210), angle ~45° -->
+            <line class="ring-connector" x1="769.8" y1="769.8" x2="586.0" y2="586.0" />
+            <!-- 4: Regular (r=122.5), angle ~135° -->
+            <line class="ring-connector" x1="105.2" y1="769.8" x2="350.9" y2="524.1" />
+          </svg>
+
+          <!-- Outside labels (match reference layout) -->
+          <button class="ring-outside-label ring-outside-1" type="button" data-type="re">Recursively<br/>Enumerable</button>
+          <button class="ring-outside-label ring-outside-2" type="button" data-type="cs">Context-<br/>Sensitive</button>
+          <button class="ring-outside-label ring-outside-3" type="button" data-type="cf">Context-<br/>Free</button>
+          <button class="ring-outside-label ring-outside-4" type="button" data-type="reg">Regular</button>
+        </div>
+
+        <button class="arrow-btn arrow-btn-right" id="classifyBtn" type="button" aria-controls="classifierPanel" aria-expanded="false">
+          <span class="arrow-btn-label">CLASSIFY<br/>LANGUAGES</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Comparison Panel (Hidden by default) -->
+    <div class="panel comparison-panel" id="comparisonPanel">
+      <div class="panel-content">
+        <button class="panel-close panel-close-text" id="closeComparison" type="button">X Close</button>
+        <h2 class="panel-title">Class Comparison</h2>
+
+        <div class="comparison-table" id="comparisonTable">
+          <!-- populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Language Classifier Panel (Hidden by default) -->
+    <div class="panel classifier-panel" id="classifierPanel">
+      <div class="panel-content">
+        <button class="panel-close panel-close-text" id="closeClassifier" type="button">X Close</button>
+        <h2 class="panel-title">Language Classifier</h2>
+        <p class="panel-description"><em>Describe a formal language, pattern, or grammar rule. The classifier will determine which Chomsky class it belongs to.</em></p>
+        
+        <!-- Quick Examples Section -->
+        <div class="quick-examples">
+          <h3>QUICK EXAMPLES</h3>
+          <div class="example-buttons">
+            <button class="example-btn" type="button" data-example="a^n b^n">a^n b^n</button>
+            <button class="example-btn" type="button" data-example="a^n b^n c^n">a^n b^n c^n</button>
+            <button class="example-btn" type="button" data-example="even-a">strings with even number of a's</button>
+            <button class="example-btn" type="button" data-example="palindromes">palindromes over {a,b}</button>
+            <button class="example-btn" type="button" data-example="copy">copy language (ww)</button>
+            <button class="example-btn" type="button" data-example="turing">Turing machine language</button>
+            <button class="example-btn" type="button" data-example="ab-pattern">(ab)* pattern</button>
+            <button class="example-btn" type="button" data-example="parentheses">balanced parentheses</button>
+          </div>
+        </div>
+
+        <!-- Input Section -->
+        <div class="classifier-input">
+          <label for="languageInput">LANGUAGE DESCRIPTION OR PATTERN</label>
+          <textarea id="languageInput" placeholder="E.g., a^n b^n or strings with equal a's b's and c's or language accepted by a Turing machine"></textarea>
+          <button class="classify-btn" id="classifyBtnAction" type="button">→ Classify</button>
+        </div>
+
+        <!-- Results Section -->
+        <div class="classifier-results" id="classifierResults" style="display: none;">
+          <div class="result-header">
+            <span class="type-pill" id="resultTypePill">Type 2</span>
+            <h3 id="resultType">Context-Free Languages</h3>
+          </div>
+          
+          <div class="result-section">
+            <h4>CLASSIFICATION REASONING</h4>
+            <p id="resultReasoning">The language {a^n b^n | n >= 0} requires matching the number of a's with b's, which can be done using a stack to count a's and then match them with b's.</p>
+          </div>
+
+          <div class="result-section">
+            <h4>ADDITIONAL CONTEXT</h4>
+            <p id="resultContext">This is a classic example of a context-free language that cannot be expressed by regular expressions due to the need for counting and matching.</p>
+          </div>
+
+          <div class="result-section">
+            <h4>KEY PROPERTIES</h4>
+            <div class="property-chips" id="resultProperties"></div>
+          </div>
+
+          <button class="view-detail-btn" id="viewDetailBtn">View Full Detail</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Language Detail Modal (Hidden by default) -->
+    <div class="modal detail-modal" id="detailModal">
+      <div class="modal-content">
+        <button class="modal-close panel-close-text" id="closeDetail" type="button">X Close</button>
+        <div id="modalBody">
+          <!-- Dynamic content will be inserted here -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+
+  <script src="script.js" defer></script>
+</body>
+</html>
